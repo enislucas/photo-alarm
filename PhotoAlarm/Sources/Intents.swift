@@ -38,6 +38,11 @@ struct OpenMissionIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         Flags.pendingMission = alarmID
+        // Safety net: if you open the app and then leave without the photo, it rings again in 2 minutes.
+        let id = UUID(uuidString: alarmID)
+        let origin = id.flatMap { Flags.origin(of: $0) } ?? id
+        await AlarmFactory.reRing(after: 120, origin: origin)
+        await MainActor.run { AlarmService.shared.refresh() }
         return .result()
     }
 }

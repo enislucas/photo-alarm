@@ -85,6 +85,12 @@ enum Flags {
         set { d.set(newValue, forKey: "pendingMission") }
     }
 
+    /// One-off "ring again" alarms that are still waiting. Cancelled when the photo is taken.
+    static var reRings: [String] {
+        get { d.stringArray(forKey: "reRings") ?? [] }
+        set { d.set(newValue, forKey: "reRings") }
+    }
+
     /// Which alarm entry a (re-)ringing system alarm belongs to.
     static func setOrigin(_ alarm: UUID, entry: UUID) {
         var map = d.dictionary(forKey: "origins") as? [String: String] ?? [:]

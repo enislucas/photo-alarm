@@ -41,7 +41,17 @@ enum AlarmFactory {
         let id = UUID()
         if let origin { Flags.setOrigin(id, entry: origin) }
         let config = configuration(label: "Take the photo", schedule: .fixed(Date().addingTimeInterval(seconds)), alarmID: id)
-        _ = try? await AlarmManager.shared.schedule(id: id, configuration: config)
+        if (try? await AlarmManager.shared.schedule(id: id, configuration: config)) != nil {
+            Flags.reRings = Flags.reRings + [id.uuidString]
+        }
+    }
+
+    /// After a successful photo: cancel every waiting "ring again" alarm.
+    static func cancelReRings() {
+        for s in Flags.reRings {
+            if let id = UUID(uuidString: s) { try? AlarmManager.shared.cancel(id: id) }
+        }
+        Flags.reRings = []
     }
 
     static func weekday(_ n: Int) -> Locale.Weekday? {
@@ -126,10 +136,11 @@ final class AlarmService: ObservableObject {
         try? manager.cancel(id: entry.id)
     }
 
-    /// Stops every ringing alarm (after a successful photo).
+    /// Stops every ringing alarm and every waiting "ring again" (after a successful photo).
     func stopAll() {
         for alarm in (try? manager.alarms) ?? [] where alarm.state == .alerting {
             try? manager.stop(id: alarm.id)
         }
+        AlarmFactory.cancelReRings()
     }
 }
