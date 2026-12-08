@@ -30,7 +30,8 @@ jobs:
 
       - name: Show compile errors
         if: failure()
-        run: grep -E "error:|warning: .*deprecated" build.log | head -80 || true
+        run: |
+          grep -E "error:" build.log | head -80 || true
 
       - name: Package the .ipa
         run: |
