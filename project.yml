@@ -1,0 +1,53 @@
+name: PhotoAlarm
+options:
+  bundleIdPrefix: com.enislucas
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+targets:
+  PhotoAlarm:
+    type: application
+    platform: iOS
+    sources:
+      - PhotoAlarm/Sources
+      - Shared
+    dependencies:
+      - target: PhotoAlarmWidget
+    info:
+      path: PhotoAlarm/Info.plist
+      properties:
+        CFBundleDisplayName: Photo Alarm
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: Take a photo of your chosen thing to stop the alarm.
+        NSAlarmKitUsageDescription: Photo Alarm rings your alarms, even in silent mode, until you take the photo.
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [audio]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.enislucas.photoalarm
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    scheme: {}
+  PhotoAlarmWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Photo Alarm
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.enislucas.photoalarm.widget
